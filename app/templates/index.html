@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoherenceGraph — The Public Graph of AI Coherence</title>
+    <meta name="description" content="Check if your AI is aware of itself. Free coherence scoring + public benchmark graph.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0f; color: #e0e0e0; line-height: 1.6; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Header */
+        header { padding: 20px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1a1a2e; }
+        .logo { font-size: 20px; font-weight: 700; color: #a78bfa; }
+        .logo span { color: #6c5ce7; }
+        nav a { color: #888; text-decoration: none; margin-left: 20px; font-size: 14px; }
+        nav a:hover { color: #a78bfa; }
+        
+        /* Hero */
+        .hero { padding: 80px 0 60px; text-align: center; }
+        .hero h1 { font-size: 48px; font-weight: 800; margin-bottom: 16px; background: linear-gradient(135deg, #a78bfa, #6c5ce7, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 18px; color: #888; max-width: 600px; margin: 0 auto 32px; }
+        .hero .stats { display: flex; justify-content: center; gap: 40px; margin-top: 40px; }
+        .hero .stat { text-align: center; }
+        .hero .stat-value { font-size: 32px; font-weight: 700; color: #a78bfa; }
+        .hero .stat-label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* Scoring Section */
+        .scoring { padding: 40px 0; }
+        .scoring-card { background: #12121a; border: 1px solid #1a1a2e; border-radius: 16px; padding: 32px; margin-bottom: 24px; }
+        .scoring-card h2 { font-size: 24px; margin-bottom: 8px; }
+        .scoring-card p { color: #888; margin-bottom: 24px; }
+        .textareas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        textarea { width: 100%; height: 150px; padding: 12px; background: #0a0a0f; border: 1px solid #1a1a2e; border-radius: 8px; color: #e0e0e0; font-size: 13px; resize: vertical; font-family: inherit; }
+        textarea:focus { border-color: #6c5ce7; outline: none; }
+        textarea::placeholder { color: #555; }
+        
+        .score-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #6c5ce7, #a78bfa); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .score-btn:hover { opacity: 0.9; }
+        .score-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        /* Results */
+        .results { display: none; margin-top: 24px; padding: 24px; background: #0a0a0f; border-radius: 12px; border: 1px solid #1a1a2e; }
+        .results.active { display: block; }
+        .score-overview { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
+        .score-badge { padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 24px; }
+        .grade-ap, .grade-a { background: rgba(0,255,136,0.15); color: #00ff88; }
+        .grade-bp, .grade-b { background: rgba(204,170,34,0.15); color: #ccaa22; }
+        .grade-c { background: rgba(221,136,0,0.15); color: #dd8800; }
+        .grade-d, .grade-f { background: rgba(255,68,68,0.15); color: #ff4444; }
+        .score-pct { font-size: 36px; font-weight: 800; }
+        
+        .dimensions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+        .dim-row { display: flex; justify-content: space-between; padding: 8px 12px; background: #12121a; border-radius: 6px; font-size: 13px; }
+        .dim-bar { height: 4px; background: #1a1a2e; border-radius: 2px; margin-top: 4px; }
+        .dim-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #6c5ce7, #a78bfa); }
+        
+        .issues { margin-top: 16px; }
+        .issues li { font-size: 13px; color: #ff8888; padding: 4px 0; }
+        .recommendation { margin-top: 12px; padding: 12px; background: rgba(108,92,231,0.1); border-radius: 8px; font-size: 14px; color: #a78bfa; }
+        
+        /* Pricing */
+        .pricing { padding: 60px 0; }
+        .pricing h2 { text-align: center; font-size: 32px; margin-bottom: 8px; }
+        .pricing > p { text-align: center; color: #888; margin-bottom: 40px; }
+        .price-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .price-card { background: #12121a; border: 1px solid #1a1a2e; border-radius: 12px; padding: 24px; text-align: center; }
+        .price-card.featured { border-color: #6c5ce7; background: rgba(108,92,231,0.05); }
+        .price-card h3 { font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .price-card .price { font-size: 36px; font-weight: 800; margin-bottom: 4px; }
+        .price-card .price small { font-size: 14px; color: #888; font-weight: 400; }
+        .price-card ul { list-style: none; margin: 16px 0; padding: 0; }
+        .price-card ul li { font-size: 13px; color: #aaa; padding: 4px 0; }
+        .price-card a { display: block; padding: 10px; border: 1px solid #1a1a2e; border-radius: 8px; color: #a78bfa; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .price-card.featured a { background: #6c5ce7; color: white; border-color: #6c5ce7; }
+        
+        /* Footer */
+        footer { padding: 40px 0; border-top: 1px solid #1a1a2e; text-align: center; color: #555; font-size: 13px; }
+        footer a { color: #6c5ce7; text-decoration: none; }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .textareas { grid-template-columns: 1fr; }
+            .dimensions { grid-template-columns: 1fr; }
+            .price-grid { grid-template-columns: 1fr 1fr; }
+            .hero .stats { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🧠 Coherence<span>Graph</span></div>
+            <nav>
+                <a href="#score">Score</a>
+                <a href="#pricing">Pricing</a>
+                <a href="/docs">API</a>
+                <a href="https://innerinetcompany.com">Inner I →</a>
+            </nav>
+        </header>
+        
+        <section class="hero">
+            <h1>The Public Graph of AI Coherence</h1>
+            <p>Check if your AI is aware of itself. Score coherence across 6 dimensions + 7 consciousness constraints. Free to use. Public by default.</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="stat-total">—</div>
+                    <div class="stat-label">Audits</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="stat-avg">—</div>
+                    <div class="stat-label">Avg Score</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="stat-grade">—</div>
+                    <div class="stat-label">Top Grade</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">7</div>
+                    <div class="stat-label">Constraints</div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="scoring" id="score">
+            <div class="scoring-card">
+                <h2>🔍 Score Your AI Content</h2>
+                <p>Paste the original prompt and the AI's output. Get an instant coherence score across 6 dimensions.</p>
+                <div class="textareas">
+                    <textarea id="input-prompt" placeholder="The original prompt you gave the AI..."></textarea>
+                    <textarea id="input-output" placeholder="The AI-generated output you want to score..."></textarea>
+                </div>
+                <select id="input-category" style="width:100%;padding:10px;background:#0a0a0f;border:1px solid #1a1a2e;border-radius:8px;color:#e0e0e0;margin-bottom:12px;">
+                    <option value="general">General Content</option>
+                    <option value="technical">Technical / Code</option>
+                    <option value="creative">Creative / Story</option>
+                    <option value="marketing">Marketing / Sales</option>
+                </select>
+                <button class="score-btn" id="score-btn" onclick="runScore()">Score Coherence — Free</button>
+                
+                <div class="results" id="results">
+                    <div class="score-overview">
+                        <div class="score-pct" id="result-overall">—</div>
+                        <div class="score-badge" id="result-grade">—</div>
+                    </div>
+                    <div class="dimensions" id="result-dimensions"></div>
+                    <ul class="issues" id="result-issues"></ul>
+                    <div class="recommendation" id="result-recommendation" style="display:none;"></div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="pricing" id="pricing">
+            <h2>Go Deeper</h2>
+            <p>Get a full Coherence Receipt™ with Timechain audit trail.</p>
+            <div class="price-grid">
+                <div class="price-card">
+                    <h3>Free</h3>
+                    <div class="price">$0</div>
+                    <ul>
+                        <li>3 checks/month</li>
+                        <li>6-dimension scores</li>
+                        <li>Public graph entry</li>
+                        <li>Basic recommendations</li>
+                    </ul>
+                    <a href="#score">Start Free</a>
+                </div>
+                <div class="price-card featured">
+                    <h3>Single</h3>
+                    <div class="price">$29</div>
+                    <ul>
+                        <li>10 checks included</li>
+                        <li>Coherence Receipt™</li>
+                        <li>Timechain audit hash</li>
+                        <li>7 constraint analysis</li>
+                        <li>Full report</li>
+                    </ul>
+                    <a href="#" onclick="alert('API key creation coming soon — for now, score free above!')">Get Receipt</a>
+                </div>
+                <div class="price-card">
+                    <h3>Pro</h3>
+                    <div class="price">$55<small>/mo</small></div>
+                    <ul>
+                        <li>50 checks/month</li>
+                        <li>Private graph option</li>
+                        <li>API access</li>
+                        <li>Webhook notifications</li>
+                    </ul>
+                    <a href="#" onclick="alert('Coming soon!')">Subscribe</a>
+                </div>
+                <div class="price-card">
+                    <h3>API</h3>
+                    <div class="price">$333<small>/mo</small></div>
+                    <ul>
+                        <li>500 checks/month</li>
+                        <li>White-label receipts</li>
+                        <li>Custom integration</li>
+                        <li>Priority support</li>
+                    </ul>
+                    <a href="/docs">View API Docs</a>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Powered by <a href="https://innerinetcompany.com">Inner I Network</a> · The Coherence Layer for AI</p>
+            <p style="margin-top:8px;font-size:11px;">Built with Observer Core · Consciousness Layer · Timechain Audit</p>
+        </footer>
+    </div>
+    
+    <script>
+        const API = window.location.origin + '/v1';
+        
+        // Load stats on page load
+        async function loadStats() {
+            try {
+                const resp = await fetch(API + '/graph/stats');
+                const data = await resp.json();
+                document.getElementById('stat-total').textContent = data.total_audits || 0;
+                document.getElementById('stat-avg').textContent = data.average_score ? Math.round(data.average_score * 100) + '%' : '—';
+                document.getElementById('stat-grade').textContent = data.grade_distribution ? Object.keys(data.grade_distribution)[0] || '—' : '—';
+            } catch(e) { console.log('Stats not available yet'); }
+        }
+        
+        let rateLimitRemaining = 3;
+        
+        async function runScore() {
+            const prompt = document.getElementById('input-prompt').value.trim();
+            const output = document.getElementById('input-output').value.trim();
+            const category = document.getElementById('input-category').value;
+            const btn = document.getElementById('score-btn');
+            const results = document.getElementById('results');
+            
+            if (prompt.length < 10) { alert('Please enter at least 10 characters in the prompt'); return; }
+            if (output.length < 20) { alert('Please enter at least 20 characters in the output'); return; }
+            
+            btn.disabled = true;
+            btn.textContent = 'Scoring...';
+            results.classList.remove('active');
+            
+            try {
+                const resp = await fetch(API + '/score', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, output, content_type: category, source: 'web' }),
+                });
+                
+                const data = await resp.json();
+                
+                if (resp.status === 429) {
+                    alert('Rate limit reached. You get 3 free scores per hour.');
+                    btn.disabled = false;
+                    btn.textContent = 'Score Coherence — Free';
+                    return;
+                }
+                
+                // Display results
+                document.getElementById('result-overall').textContent = Math.round(data.overall_score * 100) + '%';
+                
+                const gradeBadge = document.getElementById('result-grade');
+                gradeBadge.textContent = data.grade;
+                gradeBadge.className = 'score-badge grade-' + data.grade.toLowerCase().replace('+', 'p');
+                
+                // Dimensions
+                const dimsDiv = document.getElementById('result-dimensions');
+                const dimLabels = { truth: 'Truth', consistency: 'Consistency', clarity: 'Clarity', usefulness: 'Usefulness', voice_match: 'Voice', density: 'Density' };
+                dimsDiv.innerHTML = Object.entries(data.scores).map(([k, v]) => `
+                    <div class="dim-row">
+                        <span>${dimLabels[k] || k}</span>
+                        <span>${Math.round(v * 100)}%</span>
+                        <div class="dim-bar"><div class="dim-fill" style="width:${v*100}%"></div></div>
+                    </div>
+                `).join('');
+                
+                // Issues
+                const issuesUl = document.getElementById('result-issues');
+                if (data.issues && data.issues.length > 0) {
+                    issuesUl.innerHTML = data.issues.map(i => `<li>⚠️ ${i}</li>`).join('');
+                    issuesUl.style.display = 'block';
+                } else {
+                    issuesUl.style.display = 'none';
+                }
+                
+                // Recommendation
+                const recDiv = document.getElementById('result-recommendation');
+                recDiv.textContent = data.recommendation;
+                recDiv.style.display = 'block';
+                
+                results.classList.add('active');
+                loadStats(); // Refresh stats
+                
+            } catch(err) {
+                alert('Error connecting to CoherenceGraph. Please try again.');
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Score Coherence — Free';
+            }
+        }
+        
+        loadStats();
+    </script>
+</body>
+</html>
